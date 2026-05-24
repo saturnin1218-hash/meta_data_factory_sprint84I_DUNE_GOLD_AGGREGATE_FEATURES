@@ -1,0 +1,80 @@
+{
+  "status": "ok",
+  "live": false,
+  "probe_start": "2023-01-01",
+  "probe_end": "2023-01-08",
+  "results": [
+    {
+      "metric": "btc_cex_netflow",
+      "status": "ok",
+      "sql_path": "config/dune/sql/btc_cex_netflow.sql",
+      "query_hash": "7ce9883b2db7528cb5f7a67a051ef9ddcb84c59e5503a5734b373f6b4e6f4345",
+      "rendered_sql_path": "manifests/dune_sql_debug/rendered_sql/btc_cex_netflow_2023-01-01_2023-01-08_1d.sql",
+      "expected_columns": [
+        "asset",
+        "chain",
+        "granularity",
+        "metric_name",
+        "timestamp",
+        "unit",
+        "value"
+      ],
+      "local_issues": [],
+      "execution_id": null,
+      "row_count": null,
+      "returned_columns": null,
+      "missing_columns": null,
+      "error_type": null,
+      "message": null,
+      "recommendation": "safe_for_live_probe"
+    },
+    {
+      "metric": "stablecoin_net_issuance",
+      "status": "ok",
+      "sql_path": "config/dune/sql/stablecoin_net_issuance.sql",
+      "query_hash": "f196f727a702277d519e6551f9d29e2930f4c06eedd18f4397a2eea4c2a2f55e",
+      "rendered_sql_path": "manifests/dune_sql_debug/rendered_sql/stablecoin_net_issuance_2023-01-01_2023-01-08_1d.sql",
+      "expected_columns": [
+        "asset",
+        "chain",
+        "granularity",
+        "metric_name",
+        "timestamp",
+        "unit",
+        "value"
+      ],
+      "local_issues": [],
+      "execution_id": null,
+      "row_count": null,
+      "returned_columns": null,
+      "missing_columns": null,
+      "error_type": null,
+      "message": null,
+      "recommendation": "safe_for_live_probe"
+    },
+    {
+      "metric": "eth_cex_netflow",
+      "status": "ok",
+      "sql_path": "config/dune/sql/eth_cex_netflow.sql",
+      "query_hash": "acf695337c6b9f479a4f711b790e4ea9bf9e600ee12b6cda0ee7c781b7f956c6",
+      "rendered_sql_path": "manifests/dune_sql_debug/rendered_sql/eth_cex_netflow_2023-01-01_2023-01-08_1d.sql",
+      "expected_columns": [
+        "asset",
+        "chain",
+        "granularity",
+        "metric_name",
+        "timestamp",
+        "unit",
+        "value"
+      ],
+      "local_issues": [],
+      "execution_id": null,
+      "row_count": null,
+      "returned_columns": null,
+      "missing_columns": null,
+      "error_type": null,
+      "message": null,
+      "recommendation": "safe_for_live_probe"
+    }
+  ]
+}

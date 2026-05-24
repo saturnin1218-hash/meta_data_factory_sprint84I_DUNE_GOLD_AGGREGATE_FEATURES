@@ -1,0 +1,58 @@
+{
+  "files": {
+    "bridge_flows_by_route.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    },
+    "bridge_chain_netflow.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    },
+    "dominant_destination_chain.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    },
+    "stablecoin_supply_by_chain_token.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    },
+    "stablecoin_supply_chain_total.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    },
+    "stablecoin_transfer_volume.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    },
+    "stablecoin_velocity.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    },
+    "defi_lending_events.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    },
+    "defi_lending_protocol_summary.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    },
+    "defi_lending_global_stress.sql": {
+      "exists": true,
+      "missing_tokens": [],
+      "missing_outputs": []
+    }
+  },
+  "summary": {
+    "status": "OK",
+    "failed_files": []
+  }
+}

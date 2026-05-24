@@ -1,0 +1,95 @@
+bridge_features:
+  bridge_inflow_usd:
+    source: dune
+    block: A_bridge_flows
+    dataset: bridge_chain_netflow
+    pit_safe: true
+  bridge_outflow_usd:
+    source: dune
+    block: A_bridge_flows
+    dataset: bridge_chain_netflow
+    pit_safe: true
+  net_bridge_flow_usd:
+    source: dune
+    block: A_bridge_flows
+    dataset: bridge_chain_netflow
+    pit_safe: true
+  bridge_inflow_acceleration_usd:
+    source: dune
+    block: A_bridge_flows
+    dataset: bridge_chain_netflow
+    pit_safe: true
+  chain_bridge_inflow_share:
+    source: dune
+    block: A_bridge_flows
+    dataset: bridge_chain_netflow
+    pit_safe: true
+  dominant_destination_chain:
+    source: dune
+    block: A_bridge_flows
+    dataset: dominant_destination_chain
+    pit_safe: true
+
+stablecoin_features:
+  stablecoin_supply_usd:
+    source: dune
+    block: B_stablecoin_liquidity
+    dataset: stablecoin_supply_by_chain_token
+    pit_safe: true
+  stablecoin_total_supply_usd:
+    source: dune
+    block: B_stablecoin_liquidity
+    dataset: stablecoin_supply_chain_total
+    pit_safe: true
+  stablecoin_growth_rate_1d:
+    source: dune
+    block: B_stablecoin_liquidity
+    dataset: stablecoin_supply_chain_total
+    pit_safe: true
+  stablecoin_chain_dominance:
+    source: dune
+    block: B_stablecoin_liquidity
+    dataset: stablecoin_supply_chain_total
+    pit_safe: true
+  stablecoin_transfer_volume_usd:
+    source: dune
+    block: B_stablecoin_liquidity
+    dataset: stablecoin_transfer_volume
+    pit_safe: true
+  stablecoin_velocity:
+    source: dune
+    block: B_stablecoin_liquidity
+    dataset: stablecoin_velocity
+    pit_safe: true
+
+defi_leverage_features:
+  defi_borrow_event_count:
+    source: dune
+    block: D_defi_leverage
+    dataset: defi_lending_protocol_summary
+    pit_safe: true
+  defi_repay_event_count:
+    source: dune
+    block: D_defi_leverage
+    dataset: defi_lending_protocol_summary
+    pit_safe: true
+  defi_supply_event_count:
+    source: dune
+    block: D_defi_leverage
+    dataset: defi_lending_protocol_summary
+    pit_safe: true
+  defi_liquidation_event_count:
+    source: dune
+    block: D_defi_leverage
+    dataset: defi_lending_protocol_summary
+    pit_safe: true
+  defi_net_borrow_event_pressure:
+    source: dune
+    block: D_defi_leverage
+    dataset: defi_lending_protocol_summary
+    pit_safe: true
+  defi_leverage_stress_score_proxy:
+    source: dune
+    block: D_defi_leverage
+    dataset: defi_lending_global_stress
+    pit_safe: true

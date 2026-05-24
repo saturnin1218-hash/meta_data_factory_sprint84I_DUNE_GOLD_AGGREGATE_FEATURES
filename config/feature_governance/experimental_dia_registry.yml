@@ -1,0 +1,18 @@
+# Experimental registry only — not loaded by production Gold governance.
+# DIA chartPoint semantics (MA120/MEDIR120/MAIR120) remain ambiguous.
+# Do not use these columns for production ML until a semantic validation sprint proves them.
+experimental_feature_groups:
+  dia_cross_exchange_context:
+    production_enabled: false
+    experimental_only: true
+    source: DIA chartPoints + top venue snapshots
+    exact_columns:
+      - feature_global_mid_price
+      - feature_exchange_dispersion_pct
+      - feature_binance_premium_vs_global_pct
+      - feature_price_consensus_count
+      - feature_market_fragmentation_flag
+      - feature_dia_vs_binance_basis_pct
+    disabled_reason: >
+      DIA chartPoint filters are aggregated/opaque and are not yet semantically
+      validated enough for governed Gold or ML training.

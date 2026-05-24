@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "dune_metrics": {
+      "status": "ok",
+      "missing": []
+    },
+    "sql_files": {
+      "status": "ok",
+      "missing": []
+    },
+    "feature_registry": {
+      "status": "ok",
+      "missing": []
+    },
+    "raw_data_catalog": {
+      "status": "ok",
+      "missing": []
+    },
+    "code_presence": {
+      "status": "ok"
+    }
+  },
+  "summary": {
+    "global_status": "OK",
+    "failed_checks": []
+  }
+}

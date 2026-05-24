@@ -1,0 +1,239 @@
+version: feature_governance_v1
+purpose: >
+  Catalogue explicite des données brutes utilisées par le pipeline multi-source.
+  Ce fichier décrit ce que chaque donnée représente économiquement avant toute feature engineering.
+
+raw_sources:
+  binance_klines:
+    source: Binance Vision
+    dataset: klines
+    storage_layers: [raw, bronze, silver]
+    native_frequency: configurable, e.g. 1h
+    economic_category: crypto_price_volume
+    economic_meaning: >
+      Bougies OHLCV de marché crypto. Sert de base temporelle principale pour les décisions,
+      les retours, la volatilité réalisée et les labels de backtest.
+    key_columns:
+      open: prix ouverture de la bougie
+      high: plus haut de la bougie
+      low: plus bas de la bougie
+      close: prix clôture de la bougie
+      volume: volume base asset
+      quote_asset_volume: volume quote asset
+      number_of_trades: nombre de transactions agrégées
+      taker_buy_base_asset_volume: volume acheteur agressif base asset
+      taker_buy_quote_asset_volume: volume acheteur agressif quote asset
+    pit_safe: true
+    revision_risk: low
+    leakage_notes: >
+      Les colonnes OHLCV d'une bougie ne doivent être utilisées qu'après bar_close_time / feature_available_at.
+
+  binance_metrics:
+    source: Binance Vision
+    dataset: metrics
+    storage_layers: [raw, bronze, silver]
+    native_frequency: usually 5m/1h depending source materialization
+    economic_category: derivatives_positioning_sentiment
+    economic_meaning: >
+      Données de positionnement dérivés: open interest, ratios long/short traders,
+      pression taker long/short. Mesure le levier, le crowding et le sentiment des participants.
+    key_columns:
+      open_interest: quantité de contrats ouverts
+      open_interest_value: valeur notionnelle de l'open interest
+      toptrader_account_long_short_ratio: ratio comptes top traders long/short
+      toptrader_position_long_short_ratio: ratio positions top traders long/short
+      global_account_long_short_ratio: ratio comptes globaux long/short
+      taker_long_short_vol_ratio: ratio volume taker buy/sell
+    pit_safe: true
+    revision_risk: low_to_medium
+    leakage_notes: >
+      Toujours merger backward sur _metrics_published_at / source timestamp. Vérifier _metrics_age_seconds >= 0.
+
+  binance_funding_rate:
+    source: Binance Vision
+    dataset: fundingRate
+    storage_layers: [raw, bronze, silver]
+    native_frequency: 8h
+    economic_category: derivatives_carry_leverage
+    economic_meaning: >
+      Taux de financement perpétuel. Représente le coût relatif des positions longues vs courtes.
+      Peut signaler un excès de levier et des régimes de crowding.
+    key_columns:
+      funding_rate: taux de financement
+      mark_price: prix de référence associé
+    pit_safe: true
+    revision_risk: low
+    leakage_notes: >
+      Le funding ne doit être disponible qu'à partir de son timestamp/published_at effectif.
+
+  macro_alfred:
+    source: ALFRED
+    datasets: [CPIAUCSL, UNRATE]
+    storage_layers: [raw, bronze, silver]
+    native_frequency: monthly
+    economic_category: macro_fundamental_vintage
+    economic_meaning: >
+      Indicateurs macroéconomiques avec vintages. CPI mesure l'inflation; UNRATE mesure le chômage.
+      Les vintages permettent une reconstruction point-in-time stricte.
+    pit_safe: true
+    revision_risk: high
+    leakage_notes: >
+      Toujours utiliser vintage/published_at/effective_available_at. Ne jamais utiliser une valeur révisée future.
+
+  macro_fred:
+    source: FRED
+    datasets: [DGS10]
+    storage_layers: [raw, bronze, silver]
+    native_frequency: daily_business_days
+    economic_category: rates_macro_context
+    economic_meaning: >
+      DGS10 approxime le rendement du Treasury US 10 ans. Sert de proxy coût du capital,
+      pression taux, régime macro et discount rate.
+    pit_safe: true_with_publication_policy
+    revision_risk: medium
+    leakage_notes: >
+      FRED peut être utilisé avec politique de publication conservatrice; vérifier publication_age_seconds >= 0.
+
+  defillama_chain_tvl:
+    source: DefiLlama
+    dataset: chain_tvl
+    storage_layers: [raw, bronze, silver]
+    native_frequency: daily
+    economic_category: onchain_liquidity_activity
+    economic_meaning: >
+      TVL agrégée des chaînes. Sert de proxy d'activité on-chain, capital engagé et liquidité DeFi.
+    pit_safe: true_with_reconstructed_daily_lag
+    revision_risk: medium
+    leakage_notes: >
+      DefiLlama peut réviser l'historique. Snapshot diffing recommandé pour la production stricte.
+
+  defillama_stablecoins:
+    source: DefiLlama
+    dataset: stablecoins
+    storage_layers: [raw, bronze, silver]
+    native_frequency: daily
+    economic_category: crypto_liquidity
+    economic_meaning: >
+      Offre de stablecoins. Sert de proxy de liquidité crypto disponible, potentiel dry powder,
+      expansion/contraction monétaire crypto-native.
+    pit_safe: true_with_reconstructed_daily_lag
+    revision_risk: medium
+    leakage_notes: >
+      Momentum 7d/30d nécessite warmup. Ne pas imputer silencieusement les trous.
+
+  yfinance_market_ohlcv:
+    source: Yahoo Finance via yfinance
+    dataset: market_ohlcv
+    storage_layers: [raw, bronze, silver]
+    native_frequency: daily
+    economic_category: cross_asset_market_context
+    economic_meaning: >
+      Indices actions, volatilité, dollar, taux, commodities et proxies macro de marché.
+      Sert à contextualiser le régime risk-on/risk-off de la crypto.
+    tickers:
+      ^GSPC: S&P 500, benchmark actions US large caps
+      ^IXIC: Nasdaq Composite, proxy croissance/tech/risk-on
+      ^VIX: volatilité implicite actions US, proxy stress/fear
+      DX-Y.NYB: Dollar Index, proxy force USD/liquidité mondiale
+      TLT: ETF Treasuries longues maturités, proxy duration/taux longs
+      GC=F: futures or, proxy valeur refuge / inflation hedge
+      CL=F: futures pétrole, proxy énergie/inflation/croissance
+      ^FCHI: CAC 40, actions France/Europe
+      ^GDAXI: DAX, actions Allemagne/Europe cyclique
+      ^N225: Nikkei 225, actions Japon/Asie
+    pit_safe: true_with_available_at
+    revision_risk: medium_latest_snapshot
+    leakage_notes: >
+      yfinance n'est pas une source vintage. Les données doivent être traitées comme latest_snapshot_non_vintage.
+      Garder effective_available_at et age_seconds. Pour production stricte, ajouter snapshot diffing.
+
+  dune_bridge_flows:
+    source: Dune Analytics
+    dataset: bridges_evms.flows
+    storage_layers: [raw, bronze, silver]
+    native_frequency: event_level_aggregated_to_1d_or_1h
+    economic_category: onchain_bridge_flows
+    economic_meaning: >
+      Flux cross-chain via bridges EVM. deposit_chain représente la chaîne source,
+      withdrawal_chain la chaîne destination, deposit_block_time le temps de référence
+      validé pour l'agrégation, et amount_usd le montant du transfert.
+      Sert à détecter les migrations de liquidité avant les mouvements de prix.
+    key_columns:
+      deposit_block_time: timestamp source utilisé pour bucketing temporel
+      deposit_chain: chaîne source du bridge
+      withdrawal_chain: chaîne destination du bridge
+      amount_usd: valeur USD bridgée
+    pit_safe: true_with_reconstructed_lag
+    revision_risk: medium_dune_curated_table
+    leakage_notes: >
+      Les observations Dune doivent être disponibles uniquement après effective_available_at.
+      Le Silver merge doit rester backward/asof avec age_seconds >= 0.
+
+  dune_stablecoin_liquidity:
+    source: Dune Analytics
+    datasets: [stablecoins_multichain.balances, stablecoins_multichain.transfers]
+    storage_layers: [raw, bronze, silver]
+    native_frequency: daily_balances_and_event_transfers_aggregated_to_1d_or_1h
+    economic_category: crypto_liquidity
+    economic_meaning: >
+      Supply and transfer activity of major stablecoins by chain. Represents the crypto-native
+      liquidity base, comparable to a Crypto M2 proxy. Used to detect dry powder expansion,
+      liquidity contraction, cross-chain liquidity concentration and stablecoin velocity.
+    key_columns:
+      day: daily balance snapshot date from stablecoins_multichain.balances
+      block_time: transfer timestamp from stablecoins_multichain.transfers
+      block_date: transfer date partition
+      blockchain: chain name
+      token_symbol: stablecoin symbol
+      balance_usd: USD balance snapshot
+      amount_usd: USD transfer amount
+    tracked_chains: [ethereum, tron, solana, base, arbitrum, bnb]
+    tracked_assets: [USDT, USDC, FDUSD, PYUSD, DAI, USDE]
+    pit_safe: true_with_reconstructed_lag
+    revision_risk: medium_dune_curated_table
+    leakage_notes: >
+      Dune stablecoin balances and transfers are curated/latest tables. Bronze must persist
+      fetched_at, execution_id, SQL hash and source time window. Silver merge must use
+      effective_available_at and backward/asof semantics only.
+
+
+  dune_defi_leverage:
+    source: Dune Analytics
+    datasets:
+      - aave_v2_ethereum.LendingPool_evt_Deposit
+      - aave_v2_ethereum.LendingPool_evt_Borrow
+      - aave_v2_ethereum.LendingPool_evt_Repay
+      - aave_v2_ethereum.LendingPool_evt_LiquidationCall
+      - compound_v2_ethereum.cErc20_evt_Borrow
+      - compound_v2_ethereum.cErc20_evt_RepayBorrow
+      - compound_v2_ethereum.cErc20_evt_LiquidateBorrow
+      - morpho_blue_ethereum.MorphoBlue_evt_Supply
+      - morpho_blue_ethereum.MorphoBlue_evt_Borrow
+      - morpho_blue_ethereum.MorphoBlue_evt_Repay
+      - morpho_blue_ethereum.MorphoBlue_evt_Liquidate
+      - spark_protocol_ethereum.Pool_evt_Supply
+      - spark_protocol_ethereum.Pool_evt_Borrow
+      - spark_protocol_ethereum.Pool_evt_Repay
+      - spark_protocol_ethereum.Pool_evt_LiquidationCall
+    storage_layers: [raw, bronze, silver]
+    native_frequency: event_level_aggregated_to_1d_or_1h
+    economic_category: defi_credit_and_leverage
+    economic_meaning: >
+      Event-level lending protocol activity from Aave V2, Compound V2, Morpho Blue and Spark.
+      Counts-based features measure borrow pressure, repayment pressure, liquidations and systemic
+      leverage stress. Raw notional normalization is deliberately deferred to a later token decimals
+      and price-normalization sprint.
+    key_columns:
+      evt_block_time: event timestamp used for bucketing
+      evt_tx_hash: transaction hash where available
+      protocol: protocol label assigned by SQL
+      event_type: supply, borrow, repay or liquidation
+      event_count: number of protocol events per bucket
+    tracked_protocols: [aave_v2_ethereum, compound_v2_ethereum, morpho_blue_ethereum, spark_protocol_ethereum]
+    pit_safe: true_with_reconstructed_lag
+    revision_risk: medium_dune_decoded_event_tables
+    leakage_notes: >
+      Dune decoded event tables are queried as snapshots. Bronze must persist fetched_at,
+      execution_id, SQL hash and source time window. Silver merge must use effective_available_at
+      and backward/asof semantics only. Counts are safe first-layer features; raw_amount_sum must
+      not be used for ML before decimals/USD normalization.

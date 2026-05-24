@@ -1,0 +1,43 @@
+dune_macro_core:
+  source: dune
+  pit_policy:
+    effective_available_at: max(source_timestamp, fetched_at)
+    silver_merge: backward_asof_only
+  blocks:
+    bridge:
+      datasets:
+        - bridge_flows_by_route
+        - bridge_chain_netflow
+        - dominant_destination_chain
+      source_tables:
+        - bridges_evms.flows
+    stablecoin:
+      datasets:
+        - stablecoin_supply_by_chain_token
+        - stablecoin_supply_chain_total
+        - stablecoin_transfer_volume
+        - stablecoin_velocity
+      source_tables:
+        - stablecoins_multichain.balances
+        - stablecoins_multichain.transfers
+    defi:
+      datasets:
+        - defi_lending_events
+        - defi_lending_protocol_summary
+        - defi_lending_global_stress
+      source_tables:
+        - aave_v2_ethereum.LendingPool_evt_Deposit
+        - aave_v2_ethereum.LendingPool_evt_Borrow
+        - aave_v2_ethereum.LendingPool_evt_Repay
+        - aave_v2_ethereum.LendingPool_evt_LiquidationCall
+        - compound_v2_ethereum.cErc20_evt_Borrow
+        - compound_v2_ethereum.cErc20_evt_RepayBorrow
+        - compound_v2_ethereum.cErc20_evt_LiquidateBorrow
+        - morpho_blue_ethereum.MorphoBlue_evt_Supply
+        - morpho_blue_ethereum.MorphoBlue_evt_Borrow
+        - morpho_blue_ethereum.MorphoBlue_evt_Repay
+        - morpho_blue_ethereum.MorphoBlue_evt_Liquidate
+        - spark_protocol_ethereum.Pool_evt_Supply
+        - spark_protocol_ethereum.Pool_evt_Borrow
+        - spark_protocol_ethereum.Pool_evt_Repay
+        - spark_protocol_ethereum.Pool_evt_LiquidationCall
